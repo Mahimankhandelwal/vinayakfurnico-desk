@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinayak Furnico team desk</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="The Vinayak Furnico team desk: bookings, website requests and stock by the day. For the team, with a Google sign-in.">
+<meta name="theme-color" content="#071d38">
+<!-- the desk is only ever used over a secure connection -->
+<script>if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="fonts.css?v=8ebc47a9">
+<link rel="stylesheet" href="app.css?v=8ebc47a9">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the desk</a>
+<header class="masthead">
+  <div class="container masthead__row">
+    <a class="brand" href="#book" aria-label="Vinayak Furnico, new booking">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">Vinayak Furnico</span>
+    </a>
+    <p class="masthead__desk">Team desk, Jaipur</p>
+    <div class="account" id="account" hidden>
+      <span class="account__email" id="account-email"></span>
+      <button class="btn btn--text" type="button" id="sign-out">Sign out</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Sections" hidden>
+  <div class="container tabs__row">
+    <a href="#book" aria-current="page">Book</a>
+    <a href="#requests">Requests <span class="tabs__n" id="req-count" hidden></span></a>
+    <a href="#bookings">Bookings</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#stock">Stock</a>
+    <a href="#team" id="tab-team" hidden>Team</a>
+  </div>
+</nav>
+
+<main class="container main" id="main">
+  <p class="notice" id="notice" role="status" hidden><span id="notice-text"></span> <button class="btn btn--text notice__act" type="button" id="notice-act" hidden></button></p>
+  <noscript><p class="notice notice--error">This desk needs JavaScript switched on to load stock and bookings.</p></noscript>
+
+  <section class="gate" id="gate" aria-labelledby="gate-title">
+    <h1 id="gate-title" tabindex="-1">Vinayak Furnico team desk</h1>
+    <p class="gate__text" id="gate-text">Checking who is signed in.</p>
+    <div class="gate__actions">
+      <button class="btn btn--primary" type="button" id="gate-signin" hidden>Sign in with Google</button>
+      <button class="btn" type="button" id="gate-retry" hidden>Try again</button>
+      <button class="btn" type="button" id="gate-switch" hidden>Use another account</button>
+    </div>
+    <p class="status" id="gate-msg" role="status" aria-live="polite"></p>
+    <p class="field__help gate__help" id="gate-help" hidden>If a Google window does not open, allow pop-ups for this page and press the button again. Inside WhatsApp or Instagram, open the page in Chrome or Safari first.</p>
+  </section>
+
+  <section class="view" id="view-book" aria-labelledby="h-book" hidden>
+    <div class="book" id="book" data-step="1">
+      <div class="book__main">
+        <header class="viewhead">
+          <h1 id="h-book">New booking</h1>
+          <button class="btn btn--text" type="button" id="draft-clear" hidden>Start over</button>
+        </header>
+        <p class="undo" id="undo-bar" role="status" hidden>Cleared. <button class="btn btn--text" type="button" id="undo-btn">Bring it back</button></p>
+        <p class="notice" id="from-request" hidden></p>
+        <form class="dates" id="dates-form" novalidate>
+          <div class="field">
+            <label for="date-from">First day</label>
+            <input class="input" type="date" id="date-from" name="from" required aria-describedby="dates-note">
+          </div>
+          <div class="field">
+            <label for="date-to">Last day</label>
+            <input class="input" type="date" id="date-to" name="to" required aria-describedby="dates-note">
+          </div>
+          <p class="field__help dates__note" id="dates-note" aria-live="polite"></p>
+        </form>
+        <div class="filters" id="book-filters">
+          <fieldset class="seg">
+            <legend class="visually-hidden">Show</legend>
+            <input type="radio" name="cat" id="cat-all" value="all" checked><label for="cat-all">All</label>
+            <input type="radio" name="cat" id="cat-chair" value="chair"><label for="cat-chair">Chairs</label>
+            <input type="radio" name="cat" id="cat-sofa" value="sofa"><label for="cat-sofa">Sofas</label>
+            <input type="radio" name="cat" id="cat-table" value="table"><label for="cat-table">Tables</label>
+          </fieldset>
+          <div class="field field--search">
+            <label class="visually-hidden" for="item-search">Search furniture</label>
+            <input class="input" type="search" id="item-search" name="q" placeholder="Search furniture" autocomplete="off">
+          </div>
+        </div>
+        <div class="stock" id="item-list"></div>
+      </div>
+
+      <aside class="order" id="order" aria-labelledby="h-order">
+        <button class="btn btn--text order__back" type="button" id="order-back">Back to furniture</button>
+        <h2 id="h-order" tabindex="-1">This booking</h2>
+        <p class="order__when" id="order-when"></p>
+        <ul class="lines" id="order-lines" hidden></ul>
+        <p class="order__empty" id="order-empty">Nothing chosen yet. Set a quantity on any piece and it is listed here.</p>
+        <form class="form" id="booking-form" novalidate>
+          <div class="field">
+            <label for="cust-name">Customer name <span class="field__need">(needed)</span></label>
+            <input class="input" type="text" id="cust-name" name="name" autocomplete="off" required aria-required="true" aria-describedby="cust-name-help">
+            <p class="field__help" id="cust-name-help"></p>
+          </div>
+          <div class="field">
+            <label for="cust-phone">Phone <span class="field__need">(needed)</span></label>
+            <input class="input" type="tel" id="cust-phone" name="phone" inputmode="tel" autocomplete="off" placeholder="98XXX XXXXX" required aria-required="true" aria-describedby="cust-phone-help">
+            <p class="field__help" id="cust-phone-help"></p>
+          </div>
+          <div class="form__pair">
+            <div class="field">
+              <label for="event-type">Event</label>
+              <select class="input" id="event-type" name="eventType">
+                <option value="">Not set</option>
+                <option>Wedding</option>
+                <option>Corporate event</option>
+                <option>Private party</option>
+                <option>Exhibition</option>
+                <option>Social gathering</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cust-venue">Venue</label>
+              <input class="input" type="text" id="cust-venue" name="venue" autocomplete="off">
+            </div>
+          </div>
+          <div class="form__pair">
+            <div class="field">
+              <label for="rent-amount">Rent agreed, in rupees</label>
+              <input class="input" type="text" id="rent-amount" name="amount" inputmode="numeric" autocomplete="off" aria-describedby="rent-amount-help">
+              <p class="field__help" id="rent-amount-help"></p>
+            </div>
+            <div class="field">
+              <label for="rent-advance">Advance received</label>
+              <input class="input" type="text" id="rent-advance" name="advance" inputmode="numeric" autocomplete="off" aria-describedby="rent-advance-help">
+              <p class="field__help" id="rent-advance-help"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cust-notes">Notes for the team</label>
+            <textarea class="input" id="cust-notes" name="notes" rows="2"></textarea>
+          </div>
+          <div class="form__foot">
+            <p class="status" id="form-msg" role="status" aria-live="polite"></p>
+            <button class="btn btn--primary btn--wide" type="submit" id="save-booking">Save booking</button>
+          </div>
+        </form>
+        <div class="saved" id="saved" hidden>
+          <h3 class="saved__title" id="saved-title" tabindex="-1"></h3>
+          <p id="saved-sum"></p>
+          <div class="saved__actions">
+            <button class="btn" type="button" id="saved-copy">Copy details</button>
+            <a class="btn" href="#bookings" id="saved-open">See it in Bookings</a>
+            <button class="btn btn--text" type="button" id="saved-new">New booking</button>
+          </div>
+          <p class="status" id="saved-msg" role="status" aria-live="polite"></p>
+        </div>
+      </aside>
+    </div>
+    <div class="cartbar" id="cartbar" hidden>
+      <p class="cartbar__sum" id="cart-sum"></p>
+      <button class="btn btn--primary" type="button" id="cart-next">Customer details</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-requests" aria-labelledby="h-requests" hidden>
+    <header class="viewhead">
+      <h1 id="h-requests">Website requests</h1>
+    </header>
+    <p class="lede">What people send from the website lands here. Nothing is held for a request until you make it a booking.</p>
+    <p class="status" id="rq-count" aria-live="polite"></p>
+    <div class="bklist" id="rq-list"></div>
+  </section>
+
+  <section class="view" id="view-bookings" aria-labelledby="h-bookings" hidden>
+    <header class="viewhead">
+      <h1 id="h-bookings">Bookings</h1>
+      <button class="btn" type="button" id="export-csv" hidden>Download this list</button>
+    </header>
+    <dl class="stats">
+      <div><dt>Going out today</dt><dd id="st-out"></dd></div>
+      <div><dt>Coming back today</dt><dd id="st-back"></dd></div>
+      <div><dt>Out right now</dt><dd id="st-now"></dd></div>
+      <div><dt>Still to come</dt><dd id="st-next"></dd></div>
+    </dl>
+    <div class="filters">
+      <fieldset class="seg">
+        <legend class="visually-hidden">Which bookings</legend>
+        <input type="radio" name="bkf" id="bkf-upcoming" value="upcoming" checked><label for="bkf-upcoming">Upcoming</label>
+        <input type="radio" name="bkf" id="bkf-now" value="now"><label for="bkf-now">Out now</label>
+        <input type="radio" name="bkf" id="bkf-past" value="past"><label for="bkf-past">Past</label>
+        <input type="radio" name="bkf" id="bkf-cancelled" value="cancelled"><label for="bkf-cancelled">Cancelled</label>
+        <input type="radio" name="bkf" id="bkf-all" value="all"><label for="bkf-all">All</label>
+      </fieldset>
+      <div class="field field--search">
+        <label class="visually-hidden" for="bk-search">Search bookings</label>
+        <input class="input" type="search" id="bk-search" name="bq" placeholder="Name, phone or booking number" autocomplete="off">
+      </div>
+    </div>
+    <p class="status" id="bk-count" aria-live="polite"></p>
+    <div class="bklist" id="bk-list"></div>
+    <div class="more">
+      <p class="status" id="bk-msg" role="status" aria-live="polite"></p>
+      <button class="btn" type="button" id="bk-older" hidden>Load older bookings</button>
+      <p class="field__help" id="bk-older-note"></p>
+    </div>
+  </section>
+
+  <section class="view" id="view-calendar" aria-labelledby="h-calendar" hidden>
+    <header class="viewhead">
+      <h1 id="h-calendar">Calendar</h1>
+    </header>
+    <div class="calnav">
+      <h2 id="cal-title" aria-live="polite"></h2>
+      <button class="iconbtn" type="button" id="cal-prev" aria-label="Previous month">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="iconbtn" type="button" id="cal-next" aria-label="Next month">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="btn" type="button" id="cal-today">Today</button>
+    </div>
+    <p class="status is-error" id="cal-msg" role="status" aria-live="polite"></p>
+    <table class="cal">
+      <caption class="visually-hidden">Bookings by day</caption>
+      <thead>
+        <tr>
+          <th scope="col" abbr="Monday">Mon</th><th scope="col" abbr="Tuesday">Tue</th><th scope="col" abbr="Wednesday">Wed</th><th scope="col" abbr="Thursday">Thu</th>
+          <th scope="col" abbr="Friday">Fri</th><th scope="col" abbr="Saturday">Sat</th><th scope="col" abbr="Sunday">Sun</th>
+        </tr>
+      </thead>
+      <tbody id="cal-body"></tbody>
+    </table>
+    <p class="field__help cal__key">The number on a day is how many bookings are running. A filled number means at least one piece is fully booked that day.</p>
+    <div class="day">
+      <h2 id="day-title"></h2>
+      <div class="bklist" id="day-bookings" hidden></div>
+      <table class="stocktable" id="day-stock" hidden>
+        <caption class="visually-hidden">Furniture out on this day</caption>
+        <thead><tr><th scope="col">Out on this day</th><th scope="col" class="num">Booked</th><th scope="col" class="num">Left</th></tr></thead>
+        <tbody id="day-stock-body"></tbody>
+      </table>
+      <p class="empty" id="day-empty"></p>
+    </div>
+  </section>
+
+  <section class="view" id="view-stock" aria-labelledby="h-stock" hidden>
+    <header class="viewhead">
+      <h1 id="h-stock">Stock</h1>
+      <button class="btn" type="button" id="item-add" hidden>Add furniture</button>
+    </header>
+    <div class="filters">
+      <div class="field field--date">
+        <label for="stock-date">Stock on</label>
+        <input class="input" type="date" id="stock-date" name="stockDate" aria-describedby="stock-date-help">
+      </div>
+      <fieldset class="seg">
+        <legend class="visually-hidden">Show</legend>
+        <input type="radio" name="scat" id="scat-all" value="all" checked><label for="scat-all">All</label>
+        <input type="radio" name="scat" id="scat-chair" value="chair"><label for="scat-chair">Chairs</label>
+        <input type="radio" name="scat" id="scat-sofa" value="sofa"><label for="scat-sofa">Sofas</label>
+        <input type="radio" name="scat" id="scat-table" value="table"><label for="scat-table">Tables</label>
+      </fieldset>
+    </div>
+    <p class="status" id="stock-date-help"></p>
+    <div class="itemform" id="seed" hidden>
+      <h2>Load the furniture list</h2>
+      <p id="seed-text"></p>
+      <p class="form__msg" id="seed-msg" role="status" aria-live="polite"></p>
+      <div class="itemform__actions">
+        <button class="btn btn--primary" type="button" id="seed-go">Load the catalogue</button>
+      </div>
+    </div>
+    <form class="itemform" id="item-form" novalidate hidden>
+      <h2 id="item-form-title">Add furniture</h2>
+      <div class="itemform__grid">
+        <div class="field">
+          <label for="item-name">Name <span class="field__need">(needed)</span></label>
+          <input class="input" type="text" id="item-name" name="itemName" autocomplete="off" required aria-required="true" aria-describedby="item-name-help">
+          <p class="field__help" id="item-name-help"></p>
+        </div>
+        <div class="field">
+          <label for="item-qty">How many you own <span class="field__need">(needed)</span></label>
+          <input class="input" type="text" id="item-qty" name="itemQty" inputmode="numeric" autocomplete="off" required aria-required="true" aria-describedby="item-qty-help">
+          <p class="field__help" id="item-qty-help"></p>
+        </div>
+        <div class="field">
+          <label for="item-cat">Kind</label>
+          <select class="input" id="item-cat" name="itemCat">
+            <option value="chair">Chair</option>
+            <option value="sofa">Sofa</option>
+            <option value="table">Table</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="item-unit">Counted in</label>
+          <select class="input" id="item-unit" name="itemUnit">
+            <option value="pcs">Pieces</option>
+            <option value="sets">Sets</option>
+          </select>
+        </div>
+      </div>
+      <label class="check" for="item-active"><input type="checkbox" id="item-active" name="itemActive" checked> Offer this piece for booking</label>
+      <p class="form__msg" id="item-msg" role="status" aria-live="polite"></p>
+      <div class="itemform__actions">
+        <button class="btn" type="submit" id="item-save">Save</button>
+        <button class="btn btn--text" type="button" id="item-cancel">Close without saving</button>
+      </div>
+    </form>
+    <p class="status" id="stock-sum"></p>
+    <table class="stocktable">
+      <caption class="visually-hidden">Stock by piece</caption>
+      <thead><tr><th scope="col">Furniture</th><th scope="col" class="num">Booked</th><th scope="col" class="num">Left</th></tr></thead>
+      <tbody id="stock-body"></tbody>
+    </table>
+  </section>
+
+  <section class="view" id="view-team" aria-labelledby="h-team" hidden>
+    <header class="viewhead">
+      <h1 id="h-team">Team</h1>
+    </header>
+    <p class="lede">People on this list open the desk by signing in with that Google account. Everyone can make and change bookings. Owners can also change the furniture list, delete bookings for good and manage this list.</p>
+    <form class="itemform" id="team-form" novalidate>
+      <h2>Add a person</h2>
+      <div class="itemform__grid">
+        <div class="field">
+          <label for="team-email">Their Google account email <span class="field__need">(needed)</span></label>
+          <input class="input" type="email" id="team-email" name="teamEmail" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" required aria-required="true" aria-describedby="team-email-help">
+          <p class="field__help" id="team-email-help"></p>
+        </div>
+        <div class="field">
+          <label for="team-role">They can</label>
+          <select class="input" id="team-role" name="teamRole">
+            <option value="editor">Make and change bookings</option>
+            <option value="owner">Do everything, as an owner</option>
+          </select>
+        </div>
+      </div>
+      <p class="form__msg" id="team-msg" role="status" aria-live="polite"></p>
+      <div class="itemform__actions">
+        <button class="btn" type="submit" id="team-add">Add to the team</button>
+      </div>
+    </form>
+    <table class="stocktable stocktable--team">
+      <caption class="visually-hidden">People who can open the desk</caption>
+      <thead><tr><th scope="col">Account and what they can do</th><th scope="col" class="num"><span class="visually-hidden">Remove</span></th></tr></thead>
+      <tbody id="team-body"></tbody>
+    </table>
+  </section>
+</main>
+<script src="backend-config.js"></script>
+<script type="module" src="js-2e344cda/app.js"></script>
+</body>
+</html>
