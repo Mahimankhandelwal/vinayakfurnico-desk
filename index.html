@@ -10,8 +10,8 @@
 <!-- the desk is only ever used over a secure connection -->
 <script>if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
 <link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="fonts.css?v=8ebc47a9">
-<link rel="stylesheet" href="app.css?v=8ebc47a9">
+<link rel="stylesheet" href="fonts.css?v=ae2f1862">
+<link rel="stylesheet" href="app.css?v=ae2f1862">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the desk</a>
@@ -302,6 +302,18 @@
           </select>
         </div>
       </div>
+      <div class="photopick">
+        <span class="photopick__view" id="item-photo-view" aria-hidden="true"></span>
+        <div class="photopick__side">
+          <p class="photopick__title" id="item-photo-title">Photo</p>
+          <div class="photopick__acts">
+            <input class="visually-hidden" type="file" id="item-photo" name="itemPhoto" accept="image/*" aria-labelledby="item-photo-title item-photo-pick" aria-describedby="item-photo-help">
+            <label class="btn" for="item-photo" id="item-photo-pick">Choose a photo</label>
+            <button class="btn btn--text" type="button" id="item-photo-remove" hidden>Remove the photo</button>
+          </div>
+          <p class="field__help" id="item-photo-help" role="status" aria-live="polite"></p>
+        </div>
+      </div>
       <label class="check" for="item-active"><input type="checkbox" id="item-active" name="itemActive" checked> Offer this piece for booking</label>
       <p class="form__msg" id="item-msg" role="status" aria-live="polite"></p>
       <div class="itemform__actions">
@@ -351,6 +363,6 @@
   </section>
 </main>
 <script src="backend-config.js"></script>
-<script type="module" src="js-2e344cda/app.js"></script>
+<script type="module" src="js-1d3eb1f1/app.js"></script>
 </body>
 </html>
